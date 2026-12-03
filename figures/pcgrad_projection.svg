@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650">
+  <title>PCGrad：保留同向分量，移除冲突分量</title>
+  <desc>左侧两个梯度夹角小于九十度，保持梯度 B 不变。右侧梯度 B 与 A 冲突，将 B 投影到垂直于 A 的超平面上。图示为梯度，实际下降更新取负方向；结论仅为损失的一阶近似。</desc>
+  <defs>
+    <marker id="blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/></marker>
+    <marker id="red" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#dc5561"/></marker>
+    <marker id="green" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#078578"/></marker>
+    <marker id="gray" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/></marker>
+  </defs>
+  <rect width="1200" height="650" fill="#fff"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" fill="#17263c">
+    <text x="40" y="45" font-size="27" font-weight="700">PCGrad 的一次成对投影：以 A 为参照，修正 B</text>
+    <text x="40" y="76" font-size="16" fill="#53647a">箭头表示损失梯度 g；实际梯度下降更新方向为 −g。</text>
+    <rect x="30" y="100" width="555" height="465" rx="16" fill="#f7fafc" stroke="#dde5ed"/>
+    <rect x="605" y="100" width="565" height="465" rx="16" fill="#f7fafc" stroke="#dde5ed"/>
+    <text x="55" y="138" font-size="22" font-weight="700">① 无冲突：保持 B 不变</text>
+    <text x="55" y="169" font-size="18">⟨g_A, g_B⟩ &gt; 0　｜　φ &lt; 90°</text>
+    <text x="630" y="138" font-size="22" font-weight="700">② 有冲突：移除 B 的负向分量</text>
+    <text x="630" y="169" font-size="18">⟨g_A, g_B⟩ &lt; 0　｜　φ &gt; 90°</text>
+    <!-- Left: origin (160,390), A=(310,0), B=(170,-170). -->
+    <path d="M160 390 L220 390 A60 60 0 0 0 202.4 347.6 Z" fill="#dceafa"/>
+    <path d="M220 390 A60 60 0 0 0 202.4 347.6" fill="none" stroke="#8098b6" stroke-width="2"/>
+    <line x1="160" y1="390" x2="470" y2="390" stroke="#2563eb" stroke-width="4" marker-end="url(#blue)"/>
+    <line x1="160" y1="390" x2="330" y2="220" stroke="#078578" stroke-width="4" marker-end="url(#green)"/>
+    <circle cx="160" cy="390" r="5" fill="#17263c"/>
+    <text x="137" y="418" font-size="16">O</text>
+    <text x="445" y="422" font-size="21" fill="#2563eb">g_A</text>
+    <text x="340" y="224" font-size="21" fill="#078578">g_B = g̃_B</text>
+    <text x="230" y="362" font-size="18">φ</text>
+    <text x="55" y="475" font-size="19">使用 B 更新：Δθ = −η g_B</text>
+    <text x="55" y="509" font-size="19">ΔL_A ≈ −η ⟨g_A, g_B⟩ &lt; 0</text>
+    <text x="55" y="542" font-size="17" fill="#078578">一阶近似下，A 的损失下降。</text>
+    <!-- Right: origin (890,390), A=(230,0), B=(-160,-170). -->
+    <line x1="890" y1="190" x2="890" y2="437" stroke="#9baaba" stroke-width="2" stroke-dasharray="7 6"/>
+    <path d="M890 390 L940 390 A50 50 0 0 0 855.7 353.6 Z" fill="#fce5e5"/>
+    <path d="M940 390 A50 50 0 0 0 855.7 353.6" fill="none" stroke="#d39297" stroke-width="2"/>
+    <line x1="890" y1="390" x2="1120" y2="390" stroke="#2563eb" stroke-width="4" marker-end="url(#blue)"/>
+    <line x1="890" y1="390" x2="730" y2="220" stroke="#dc5561" stroke-width="4" marker-end="url(#red)"/>
+    <line x1="890" y1="390" x2="890" y2="220" stroke="#078578" stroke-width="5" marker-end="url(#green)"/>
+    <line x1="737" y1="220" x2="882" y2="220" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#gray)"/>
+    <path d="M890 369 L911 369 L911 390" fill="none" stroke="#078578" stroke-width="2"/>
+    <circle cx="890" cy="390" r="5" fill="#17263c"/>
+    <text x="869" y="418" font-size="16">O</text>
+    <text x="1093" y="422" font-size="21" fill="#2563eb">g_A</text>
+    <text x="683" y="215" font-size="21" fill="#dc5561">g_B</text>
+    <text x="902" y="237" font-size="21" fill="#078578">g̃_B</text>
+    <text x="770" y="204" font-size="15" fill="#64748b">正交投影</text>
+    <text x="934" y="335" font-size="18">φ</text>
+    <text x="918" y="282" font-size="15" fill="#53647a">A 的法平面</text>
+    <text x="918" y="305" font-size="15" fill="#53647a">{v : ⟨v, g_A⟩ = 0}</text>
+    <text x="630" y="475" font-size="18">g̃_B = g_B − (⟨g_B, g_A⟩ / ‖g_A‖²) g_A</text>
+    <text x="630" y="509" font-size="19">ΔL_A ≈ −η ⟨g_A, g̃_B⟩ = 0</text>
+    <text x="630" y="542" font-size="17" fill="#078578">沿 −g̃_B 更新，一阶近似下不增加 A 的损失。</text>
+    <text x="40" y="602" font-size="17" fill="#53647a">二维示意中，法平面表现为垂直于 g_A 的直线；高维参数空间中对应正交超平面。</text>
+    <text x="40" y="629" font-size="17" fill="#53647a">局部一阶结论不保证有限步长、AdamW 更新或测试集上的 A 领域性能不退化。</text>
+  </g>
+</svg>

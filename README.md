@@ -1,0 +1,296 @@
+# FedOPD "梯度手术"笔记
+
+更新：2026-12-03。按“PCGrad → RoadMOPD → 当前 FedOPD 基线 → 后续研究方向”组织。文献结论、代码默认配置和已经获得的实验结果分别标注；尚未完成的实验不填入推测分数。
+
+## 1. PCGrad：在聚合前移除冲突梯度分量
+
+Yu 等人的 **Gradient Surgery for Multi-Task Learning**（NeurIPS 2020），不是综述。[论文链接](https://arxiv.org/abs/2001.06782)。
+
+设共享模型参数为 $\theta$，任务 $i$ 的损失及梯度为
+
+$$
+L_i(\theta),\qquad g_i=\nabla_\theta L_i(\theta).
+$$
+
+通常直接累加或平均各任务梯度。PCGrad 定义两个梯度的**负内积**为局部产生了冲突：
+
+$$
+\langle g_i,g_j\rangle<0
+\quad\Longleftrightarrow\quad
+\cos(g_i,g_j)<0.
+$$
+
+这里夹角超过 $90^\circ$。沿 $-g_i$ 做一个小的 SGD 更新时，任务 $j$ 的一阶损失变化为
+
+$$
+L_j(\theta-\eta g_i)-L_j(\theta)
+\approx-\eta\langle g_j,g_i\rangle.
+$$
+
+因此，负内积意味着该方向可能使另一个任务的损失上升。原文同时强调：负内积本身不一定有害，梯度范数失衡和高曲率共同出现时，干扰尤其值得关注。
+
+### 1.1 算法与几何含义
+
+先保存全部原始梯度，令 $\widetilde g_i\leftarrow g_i$。对每个任务 $i$，将其他任务 $j\ne i$ 随机排序，依次执行
+
+$$
+\widetilde g_i\leftarrow
+\begin{cases}
+\widetilde g_i-
+\dfrac{\langle\widetilde g_i,g_j\rangle}{\|g_j\|_2^2}g_j,
+&\langle\widetilde g_i,g_j\rangle<0,\\
+\widetilde g_i,&\text{其他情况}.
+\end{cases}
+$$
+
+其中 $g_j$ 是保存的原始参考梯度，$\widetilde g_i$ 是逐次修改的梯度；零范数梯度跳过。最后聚合修改后的梯度，送入优化器：
+
+$$
+g_{\mathrm{update}}=\sum_i w_i\widetilde g_i,
+\qquad w_i\ge0,\quad\sum_iw_i=1.
+$$
+
+
+一次投影后，$\widetilde g_i$ 与当前参考 $g_j$ 正交：移除沿 $g_j$ 的负向分量。**原始 PCGrad 不是每轮只选一个领域作为唯一参照**，而是对每个任务遍历随机排序的其他任务。
+
+![PCGrad 的两种情况：无冲突时保留梯度 B，有冲突时将 B 投影到梯度 A 的正交超平面](figures/pcgrad_projection.svg)
+
+图中固定 $g_A=\nabla_\theta L_A$ 为参照，考察用 B 的梯度更新对 A 的影响：
+
+- **情况一：** $\langle g_A,g_B\rangle>0$，夹角小于 $90^\circ$，保持 $g_B$ 不变。沿 $-g_B$ 更新时，$\Delta L_A\approx-\eta\langle g_A,g_B\rangle<0$，即一阶近似下 A 的损失下降。
+- **情况二：** $\langle g_A,g_B\rangle<0$，夹角大于 $90^\circ$，将 B 投影到**以 A 为法向量的超平面**，得到 $\widetilde g_B=g_B-\frac{\langle g_B,g_A\rangle}{\|g_A\|_2^2}g_A$。此时 $\langle g_A,\widetilde g_B\rangle=0$，沿 $-\widetilde g_B$ 更新时 A 的损失一阶变化为零。投影目标不是 A 所在直线。
+
+这里的“不退化”仅指上述局部一阶损失变化，不是有限步长、AdamW 或测试集上的结果不退化。若内积恰好为零，PCGrad 无需修改梯度。图示仅展示 **B 相对于 A 的一次修正**，完整算法还会处理其他有序任务对。
+
+### 1.2 局限
+
+- 当两个梯度几乎完全相反时，正交投影可能将有效梯度大幅削弱；完全相反时甚至投影为零。
+- 三个及以上任务的连续投影存在顺序影响，后一次投影可能重新引入与先前参考的冲突。
+- 局部正交不等于最终 AdamW 更新对所有任务都无害，也不保证泛化性能提升。
+
+## 2. RoadMOPD：同轨迹辅助监督与保留范数的部分投影
+
+参考 [RoadMOPD.pdf](../references/RoadMOPD.pdf)：Tian 等，**Beyond Domain-Routed Supervision: Cross-Teacher Guarding for Multi-Teacher On-Policy Distillation**，[arXiv:2610.13521v2](https://arxiv.org/abs/2610.13521v2)。
+
+### 2.1 从领域路由到同一轨迹上的教师约束
+
+普通 MOPD 将领域 $d$ 的 prompt 路由到对应教师 $T_d$，学生产生轨迹，各领域损失最后共同更新共享参数。RoadMOPD 采用的是非路由教师，让其也评估**当前目标领域的同一条学生轨迹**。
+
+由此需要区分：
+
+| 梯度来源 | 含义 |
+|---|---|
+| 各领域各自轨迹上的梯度 | PCGrad 常规比较对象：不同任务的更新方向 |
+| 目标教师与辅助教师在同一轨迹上的梯度 | RoadMOPD 的约束对象：对当前行为的不同教师反馈 |
+
+辅助梯度只用来约束目标梯度，不加入最终聚合。论文也比较了 PCGrad。
+
+### 2.2 两个组成部分
+
+**第一部分：token 级信用分配。** 对学生采样 token，记目标教师、辅助教师和冻结参考模型的 log-probability 为 $\ell_t^r,\ell_t^a,\ell_t^{\mathrm{ref}}$。论文定义
+
+$$
+s_t=\tanh\!\left(\frac{\ell_t^r-\ell_t^{\mathrm{ref}}}{\tau}\right)
+\tanh\!\left(\frac{\ell_t^a-\ell_t^{\mathrm{ref}}}{\tau}\right),
+\qquad
+\lambda_t=\operatorname{clip}(1+\rho_gs_t,\lambda_{\min},\lambda_{\max}).
+$$
+
+两位教师支持同方向修正时增强信号，方向相反时减弱。$\lambda_t$ 调节的是教师的相对奖励项，**不是简单乘在整个 KL 损失上**。
+
+**第二部分：范数约束的梯度投影。** 对一个可训练参数张量，令目标梯度为 $g$、同轨迹辅助梯度为 $g'$。当 $\langle g,g'\rangle<0$，只在原梯度与完全投影梯度之间选取更新：
+
+$$
+v(\beta)=g-\beta\frac{\langle g,g'\rangle}{\|g'\|_2^2}g',
+\qquad 0\le\beta\le1.
+$$
+
+在保留目标梯度最小范数的约束下，尽可能消除冲突：
+
+$$
+\min_{\beta\in[0,1]}-\langle v(\beta),g'\rangle
+\quad\text{s.t.}\quad
+\|v(\beta)\|_2\ge m\|g\|_2,\qquad m\in(0,1].
+$$
+
+令 $c=\cos(g,g')$，则
+
+$$
+\frac{\|v(\beta)\|_2^2}{\|g\|_2^2}=1-(2\beta-\beta^2)c^2,
+$$
+
+$$
+\beta^*=\begin{cases}
+0,&c\ge0,\\
+1,&c<0\text{ 且 }\sqrt{1-c^2}\ge m,\\
+1-\sqrt{1-\dfrac{1-m^2}{c^2}},&c<0\text{ 且 }\sqrt{1-c^2}<m.
+\end{cases}
+$$
+
+完全投影满足范数下限时仍然完全投影；否则只移除允许移除的部分。部分投影后的内积为
+
+$$
+\langle v(\beta^*),g'\rangle=(1-\beta^*)\langle g,g'\rangle,
+$$
+
+因此允许残余负内积，以保留目标学习信号。多辅助教师情形按最负余弦优先顺序处理，并始终相对**原始目标梯度**维持共享范数下限，而非每次都对当前梯度重新乘一个保留比例。
+
+![RoadMOPD 的范数约束部分投影：完全投影导致范数过小时，在范数下限边界停止并保留部分冲突](figures/roadmopd_partial_projection.svg)
+
+上图与 PCGrad 图对应：将辅助梯度 $g'$ 视为参照 A，将目标梯度 $g$ 视为待修正的 B。虚线圆表示范数下限 $m\|g\|_2$，允许的校正结果必须位于圆上或圆外，且端点只能沿原始梯度端点到完全投影端点的线段移动。图中完全投影端点落入圆内，因此选择线段与圆的交点作为部分投影结果；正交分量不变，只消除部分沿辅助梯度的负向分量。
+
+几何示例取 $g=(-240,100)$、$g'=(230,0)$、$m=0.5$，因此 $\|g\|_2=260$，下限为 130；完全投影为 $(0,100)$，范数不足。部分投影为 $\widetilde g=(-\sqrt{6900},100)$，恰好满足 $\|\widetilde g\|_2=130$，对应 $\beta^*\approx0.654$。这些数值只用于画图，不是论文或本实验的超参数。
+
+**与完全正交投影的区别：部分投影有意保留残余冲突，不能再说“对辅助领域的一阶损失没有影响”。** 在减少冲突和保留目标学习信号之间取舍；完全投影满足范数下限时则仍采用完全投影。
+
+### 2.3 结论
+
+论文的 Math × Medical 消融中，完整方法领域平均分为 **47.92**，去掉自适应保留为 **47.09**，去掉梯度保护为 **47.65**。完整 RoadMOPD 同时改变 token 信号和梯度处理，不能全部增益归因于范数约束。
+
+## 3. 当前 FedOPD 基础实验
+
+目标：先建立 **1 个 server、3 个 client、数学任务、IID 私有划分、等权逆 KL 蒸馏**的基础流程，后续创新结合梯度手术来做。
+
+### 3.1 数据集与来源
+
+| 用途 | 数据集及来源 | 当前设置 |
+|---|---|---|
+| client 私有 SFT、server 公共 prompt 池 | [DeepMath-103K](https://huggingface.co/datasets/zwhe99/DeepMath-103K) | 从清洗后的同一数据池随机划分，使用不相交子集 |
+| 测试 | [AIME24](https://huggingface.co/datasets/HuggingFaceH4/aime_2024) | 30 题，仓库 `train` split 用作测试 |
+| 测试 | [AIME25](https://huggingface.co/datasets/math-ai/aime25) | 30 题，`test` split |
+| 测试 | [AIME26](https://huggingface.co/datasets/MathArena/aime_2026) | 30 题，仓库 `train` split 用作测试 |
+| 测试 | [MATH500](https://huggingface.co/datasets/HuggingFaceH4/MATH-500) | 500 题，`test` split |
+
+DeepMath 的处理顺序：去除空题和近重复题；过滤过长 prompt；依次检查 `r1_solution_1/2/3`，选取首个最终答案通过判分且完整长度合格的解答；再排除与四个测试集重合的题。判分通过不等于中间推理步骤已经逐步验证。
+
+
+| 划分 | 数量 | 用法 |
+|---|---:|---|
+| client 1 | 1,800 训练 + 200 验证 | 私有 SFT |
+| client 2 | 1,800 训练 + 200 验证 | 私有 SFT |
+| client 3 | 1,800 训练 + 200 验证 | 私有 SFT |
+| server public | 2,000 | OPD 只使用 prompt，不使用解答标签 |
+| server validation | 1,000 | 预留 |
+
+三个 client 来自同一数据集清洗分布的随机划分，属于 IID，但是有限样本分布可能不完全相同。
+
+### 3.2 基础方案与公式
+
+**阶段 A：分发初始化并训练教师。** server 和三个 client 使用相同的基础模型 $\theta_0$。client $i$ 仅在自身训练集 $D_i$ 上执行 LoRA SFT，最小化答案 token 的交叉熵：
+
+$$
+L_i^{\mathrm{SFT}}(\phi_i)
+=-\frac{1}{N_i}\sum_{(x,a)\in B_i}\sum_{t\in\mathrm{answer}}
+\log q_{\theta_0,\phi_i}(a_t\mid x,a_{<t}),
+$$
+
+其中 $N_i$ 为该批次答案 token 总数，$\theta_0$ 冻结，$\phi_i$ 为 LoRA 参数。训练后冻结各教师，server student 仍从 $\theta_0$ 初始化。
+
+**阶段 B：公共 prompt 上的 on-policy 蒸馏。** 第 $k$ 轮从公共池抽取 prompt，用当前 student 生成 $y\sim p_{\theta_k}(\cdot\mid x)$，令 $h_t=(x,y_{<t})$。三个教师对完全相同的前缀做 teacher forcing，返回全词表 log-probability
+
+$$
+\log q_i(v\mid h_t),\qquad i=1,2,3.
+$$
+
+返回是“给定学生前缀的预测分布”。固定该轮轨迹，对每个教师定义
+
+$$
+L_i(\theta;B_k)=\frac{1}{N_k}\sum_{(x,y)\in B_k}\sum_{t\in\mathrm{response}}
+\sum_{v\in\mathcal V}p_\theta(v\mid h_t)
+\left[\log p_\theta(v\mid h_t)-\log q_i(v\mid h_t)\right].
+$$
+
+基本 FedOPD 损失及更新梯度为
+
+$$
+L_{\mathrm{avg}}=\sum_{i=1}^3\alpha_iL_i,
+\qquad \alpha_1=\alpha_2=\alpha_3=\frac13,
+\qquad
+g_{\mathrm{avg}}=\sum_{i=1}^3\alpha_i\nabla_\theta L_i.
+$$
+
+将 $g_{\mathrm{avg}}$ 裁剪后送入 AdamW，完成一次更新，再用新 student 生成下一轮轨迹。
+
+**当前代码的等价计算：** 先聚合教师 log-probability
+
+$$
+\bar\ell(v\mid h)=\sum_i\alpha_i\log q_i(v\mid h),
+$$
+
+再计算 $\sum_vp_\theta(v\mid h)[\log p_\theta(v\mid h)-\bar\ell(v\mid h)]$。本质上就是加权 KL。
+
+### 3.3 模型、超参数与运行设置
+
+基础模型：[Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B)。教师为同一 base 加各自 LoRA，student 全参数训练。
+
+以下为当前 notebook 默认值，并非已经全部跑完的实验配置记录。
+
+| 参数 | Client 1 | Client 2 | Client 3 |
+|---|---:|---:|---:|
+| 学习率 | 2e-5 | 2e-5 | 2e-5 |
+| epochs | 2 | 2 | 2 |
+| micro-batch / 梯度累积 | 1 / 4 | 1 / 4 | 1 / 4 |
+| LoRA rank / alpha | 32 / 64 | 32 / 64 | 32 / 64 |
+| 随机种子 | 43 | 44 | 45 |
+| 最大 SFT 序列长度 | 8,192 | 8,192 | 8,192 |
+| 实际用于 epoch 验证的题数 | 100 | 100 | 100 |
+
+LoRA 覆盖 `q_proj/k_proj/v_proj/o_proj/gate_proj/up_proj/down_proj`，dropout 为 0。SFT 用 AdamW，固定学习率，梯度范数裁剪为 1.0。用 gradient checkpointing；prompt 上限为 2,048 tokens。
+
+SFT 前先评测 base 在固定本地验证子集上的得分，SFT训练中，选择验证正确率最高的 epoch。
+
+| Server OPD 参数 | 默认值 |
+|---|---|
+| student 更新方式 | 全参数 AdamW，FP32 可训练参数，前向 autocast |
+| 学习率 / weight decay | 1e-5 / 0 |
+| 更新步数 | 300 |
+| 每步公共 prompt 数 | 4 |
+| 训练生成上限 | 1,024 tokens |
+| 训练采样 temperature / top-p | 1.0 / 1.0 |
+| 教师权重 | 各 1/3 |
+| 随机种子 | 42 |
+| KL token 分块 / 梯度裁剪 | 32 / 1.0 |
+| checkpoint | 保存最后一步，未用测试集选模型 |
+
+顺序执行 client 的 SFT训练
+
+| 正式评测参数 | 设置 |
+|---|---|
+| 测试集 | AIME24、AIME25、AIME26、MATH500 |
+| 每题采样数 | 8 |
+| temperature / top-p | 0.6 / 0.95 |
+| max_new_tokens / vLLM context | 38,912 / 40,960 |
+| seed / thinking | 2026 / False |
+| 主指标 | Avg@8：每题 8 次回答正确率，再对题目平均 |
+| 辅助指标 | Pass@8、截断率、答案解析失败率 |
+| vLLM dtype | bfloat16 |
+| max_num_seqs / max_num_batched_tokens | 2 / 2,048 |
+| 请求批大小 | 8 |
+
+
+### 3.4 已有结果
+
+base-model(Qwen3-1.7B) 在4个测试集上的得分：
+
+| 测试集 | 题数 | 回答数 | 正确回答数 | Avg@8 (%) | Pass@8 (%) | 截断率 (%) | 解析失败率 (%) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| AIME24 | 30 | 240 | 32 | 13.33 | 33.33 | 5.00 | 4.17 |
+| AIME25 | 30 | 240 | 24 | 10.00 | 23.33 | 1.67 | 1.67 |
+| AIME26 | 30 | 240 | 25 | 10.42 | 23.33 | 2.50 | 2.50 |
+| MATH500 | 500 | 4,000 | 2,921 | 73.03 | 89.80 | 0.30 | 0.33 |
+
+
+![历史 base-model(Qwen3-1.7B) 模型四个测试集得分](../artifacts/figures/base_model_scores.png)
+
+
+#### 结果汇总：
+
+| 模型 / 方法 | AIME24 | AIME25 | AIME26 | MATH500 | 状态 |
+|---|---:|---:|---:|---:|---|
+| base，历史 | 13.33 | 10.00 | 10.42 | 73.03 | 已有结果 |
+| base，vLLM | — | — | — | — | 实验中 |
+| teacher 1，vLLM | — | — | — | — | 实验中 |
+| teacher 2，vLLM | — | — | — | — | 实验中 |
+| teacher 3，vLLM | — | — | — | — | 实验中 |
+| student，等权逆 KL，vLLM | — | — | — | — | 实验中|
+

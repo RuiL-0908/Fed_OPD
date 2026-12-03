@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+  <title>RoadMOPD：范数下限约束下的不完全投影</title>
+  <desc>原始目标梯度 g 与辅助梯度 g′ 冲突。完全投影后的范数小于保留阈值，因此沿原始端点到完全投影端点的线段，只移动到范数下限圆的边界。部分投影仍与辅助梯度有负内积。</desc>
+  <defs>
+    <marker id="blue" markerWidth="9" markerHeight="7" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6Z" fill="#2563eb"/></marker>
+    <marker id="red" markerWidth="9" markerHeight="7" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6Z" fill="#dc5561"/></marker>
+    <marker id="green" markerWidth="9" markerHeight="7" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6Z" fill="#078578"/></marker>
+    <marker id="purple" markerWidth="9" markerHeight="7" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6Z" fill="#7952b3"/></marker>
+  </defs>
+  <rect width="1200" height="700" fill="white"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" fill="#17263c">
+    <text x="35" y="44" font-size="27" font-weight="700">RoadMOPD：尽量移除冲突，但不把目标梯度压得过小</text>
+    <text x="35" y="76" font-size="16" fill="#53647a">对应前图：辅助梯度 g′ 是参照 A；目标梯度 g 是待修正的 B。箭头仍表示梯度，而非下降更新。</text>
+    <rect x="25" y="100" width="650" height="480" rx="16" fill="#f7fafc" stroke="#dde5ed"/>
+    <rect x="695" y="100" width="480" height="480" rx="16" fill="#f7fafc" stroke="#dde5ed"/>
+    <text x="48" y="136" font-size="21" font-weight="700">完全投影会越过范数下限 → 提前停下</text>
+    <!-- O=(380,380), g=(-240,100), full=(0,100), m=0.5.
+         Norm floor R=130; partial=(-sqrt(6900),100). -->
+    <circle cx="380" cy="380" r="130" fill="#fff3df" stroke="#c58b35" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="398" y="451" font-size="16" fill="#95641b">圆内：范数不足</text>
+    <text x="270" y="535" font-size="16" fill="#95641b">边界：‖v‖ = m‖g‖</text>
+    <line x1="380" y1="191" x2="380" y2="510" stroke="#9baaba" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="401" y="202" font-size="16" fill="#53647a">g′ 的正交超平面</text>
+    <text x="401" y="225" font-size="15" fill="#53647a">（二维中为直线）</text>
+    <line x1="140" y1="280" x2="380" y2="280" stroke="#aab6c5" stroke-width="3" stroke-dasharray="6 5"/>
+    <line x1="140" y1="280" x2="296.933761" y2="280" stroke="#7952b3" stroke-width="5"/>
+    <text x="150" y="251" font-size="16" fill="#7952b3">沿线段校正，止于边界</text>
+    <line x1="380" y1="380" x2="610" y2="380" stroke="#2563eb" stroke-width="4" marker-end="url(#blue)"/>
+    <line x1="380" y1="380" x2="140" y2="280" stroke="#dc5561" stroke-width="4" marker-end="url(#red)"/>
+    <line x1="380" y1="380" x2="380" y2="280" stroke="#078578" stroke-width="4" marker-end="url(#green)"/>
+    <line x1="380" y1="380" x2="296.933761" y2="280" stroke="#7952b3" stroke-width="5" marker-end="url(#purple)"/>
+    <circle cx="296.933761" cy="280" r="5" fill="#7952b3"/>
+    <circle cx="380" cy="380" r="4" fill="#17263c"/>
+    <path d="M380 362 L398 362 L398 380" fill="none" stroke="#078578" stroke-width="2"/>
+    <text x="359" y="408" font-size="16">O</text>
+    <text x="552" y="410" font-size="20" fill="#2563eb">g′（参照 A）</text>
+    <text x="65" y="308" font-size="19" fill="#dc5561">g（原始 B）</text>
+    <text x="225" y="199" font-size="18" fill="#7952b3">g̃：部分投影</text>
+    <path d="M295 208 L296.934 268" stroke="#7952b3" fill="none" stroke-width="1.5"/>
+    <text x="399" y="285" font-size="18" fill="#078578">g_full：完全投影</text>
+    <text x="48" y="562" font-size="15" fill="#53647a">可选端点仅在线段上；并非在整个圆外任意寻找更新方向。</text>
+    <text x="720" y="139" font-size="21" font-weight="700">控制投影强度 β</text>
+    <text x="720" y="180" font-size="18">v(β) = g − β (⟨g, g′⟩ / ‖g′‖²) g′</text>
+    <text x="720" y="214" font-size="18">约束：‖v(β)‖ ≥ m‖g‖，0 ≤ β ≤ 1</text>
+    <line x1="720" y1="239" x2="1150" y2="239" stroke="#dde5ed"/>
+    <text x="720" y="274" font-size="18" fill="#dc5561">β = 0：保留原始梯度</text>
+    <text x="720" y="312" font-size="18" fill="#078578">β = 1：完全投影，冲突分量归零</text>
+    <text x="720" y="350" font-size="18" fill="#7952b3">0 &lt; β* &lt; 1：只移除部分冲突</text>
+    <text x="720" y="387" font-size="17">选择满足范数下限的最大 β。</text>
+    <line x1="720" y1="411" x2="1150" y2="411" stroke="#dde5ed"/>
+    <text x="720" y="444" font-size="18" font-weight="700">左图为几何示例，非实验超参数</text>
+    <text x="720" y="477" font-size="17">‖g‖ = 260，m = 0.5，下限为 130</text>
+    <text x="720" y="510" font-size="17">‖g_full‖ = 100 &lt; 130 → 完全投影不可行</text>
+    <text x="720" y="543" font-size="17">β* ≈ 0.654，‖g̃‖ = 130 → 保留部分冲突</text>
+    <text x="35" y="618" font-size="19" fill="#7952b3">残余冲突：⟨g̃, g′⟩ = (1 − β*) ⟨g, g′⟩ &lt; 0；部分投影后的梯度仍未与参照梯度正交。</text>
+    <text x="35" y="652" font-size="17" fill="#53647a">如果完全投影已经满足范数下限，RoadMOPD 仍取 β* = 1；并非每次都做“不完全投影”。</text>
+    <text x="35" y="680" font-size="17" fill="#53647a">该约束保留的是目标梯度范数，不保证辅助损失不增加，也不保证聚合后 AdamW 更新的范数或性能。</text>
+  </g>
+</svg>
