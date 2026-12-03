@@ -119,12 +119,24 @@ $$
 \frac{\|v(\beta)\|_2^2}{\|g\|_2^2}=1-(2\beta-\beta^2)c^2,
 $$
 
+最优投影系数按以下三种情况取值：
+
+无冲突时：
+
 ```math
-\beta^{\ast}=\begin{cases}
-0,&c\ge0,\\
-1,&c<0\;\land\;\sqrt{1-c^2}\ge m,\\
-1-\sqrt{1-\dfrac{1-m^2}{c^2}},&c<0\;\land\;\sqrt{1-c^2}<m.
-\end{cases}
+c\ge 0\quad\Longrightarrow\quad\beta^{\ast}=0.
+```
+
+存在冲突且完全投影满足范数下限时：
+
+```math
+c\lt 0,\quad\sqrt{1-c^2}\ge m\quad\Longrightarrow\quad\beta^{\ast}=1.
+```
+
+存在冲突且完全投影不满足范数下限时：
+
+```math
+c\lt 0,\quad\sqrt{1-c^2}\lt m\quad\Longrightarrow\quad\beta^{\ast}=1-\sqrt{1-\frac{1-m^2}{c^2}}.
 ```
 
 完全投影满足范数下限时仍然完全投影；否则只移除允许移除的部分。部分投影后的内积为
@@ -178,11 +190,9 @@ DeepMath 的处理顺序：去除空题和近重复题；过滤过长 prompt；�
 
 **阶段 A：分发初始化并训练教师。** server 和三个 client 使用相同的基础模型 $\theta_0$。client $i$ 仅在自身训练集 $D_i$ 上执行 LoRA SFT，最小化答案 token 的交叉熵：
 
-$$
-L_i^{\mathrm{SFT}}(\phi_i)
-=-\frac{1}{N_i}\sum_{(x,a)\in B_i}\sum_{t\in\mathrm{answer}}
-\log q_{\theta_0,\phi_i}(a_t\mid x,a_{<t}),
-$$
+```math
+L_i^{\mathrm{SFT}}(\phi_i)=-\frac{1}{N_i}\sum_{(x,a)\in B_i}\sum_{t=1}^{|a|}\log q_{\theta_0,\phi_i}(a_t\mid x,a_1,\ldots,a_{t-1}).
+```
 
 其中 $N_i$ 为该批次答案 token 总数，$\theta_0$ 冻结，$\phi_i$ 为 LoRA 参数。训练后冻结各教师，server student 仍从 $\theta_0$ 初始化。
 
