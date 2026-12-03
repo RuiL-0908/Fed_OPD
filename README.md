@@ -89,12 +89,12 @@ $$
 
 **第一部分：token 级信用分配。** 对学生采样 token，记目标教师、辅助教师和冻结参考模型的 log-probability 为 $\ell_t^r,\ell_t^a,\ell_t^{\mathrm{ref}}$。论文定义
 
-$$
+```math
 s_t=\tanh\!\left(\frac{\ell_t^r-\ell_t^{\mathrm{ref}}}{\tau}\right)
 \tanh\!\left(\frac{\ell_t^a-\ell_t^{\mathrm{ref}}}{\tau}\right),
 \qquad
-\lambda_t=\operatorname{clip}(1+\rho_gs_t,\lambda_{\min},\lambda_{\max}).
-$$
+\lambda_t=\mathrm{clip}(1+\rho_gs_t,\lambda_{\min},\lambda_{\max}).
+```
 
 两位教师支持同方向修正时增强信号，方向相反时减弱。$\lambda_t$ 调节的是教师的相对奖励项，**不是简单乘在整个 KL 损失上**。
 
@@ -119,19 +119,19 @@ $$
 \frac{\|v(\beta)\|_2^2}{\|g\|_2^2}=1-(2\beta-\beta^2)c^2,
 $$
 
-$$
-\beta^*=\begin{cases}
+```math
+\beta^{\ast}=\begin{cases}
 0,&c\ge0,\\
-1,&c<0\text{ 且 }\sqrt{1-c^2}\ge m,\\
-1-\sqrt{1-\dfrac{1-m^2}{c^2}},&c<0\text{ 且 }\sqrt{1-c^2}<m.
+1,&c<0\;\land\;\sqrt{1-c^2}\ge m,\\
+1-\sqrt{1-\dfrac{1-m^2}{c^2}},&c<0\;\land\;\sqrt{1-c^2}<m.
 \end{cases}
-$$
+```
 
 完全投影满足范数下限时仍然完全投影；否则只移除允许移除的部分。部分投影后的内积为
 
-$$
-\langle v(\beta^*),g'\rangle=(1-\beta^*)\langle g,g'\rangle,
-$$
+```math
+\langle v(\beta^{\ast}),g'\rangle=(1-\beta^{\ast})\langle g,g'\rangle.
+```
 
 因此允许残余负内积，以保留目标学习信号。多辅助教师情形按最负余弦优先顺序处理，并始终相对**原始目标梯度**维持共享范数下限，而非每次都对当前梯度重新乘一个保留比例。
 
@@ -280,7 +280,7 @@ base-model(Qwen3-1.7B) 在4个测试集上的得分：
 | MATH500 | 500 | 4,000 | 2,921 | 73.03 | 89.80 | 0.30 | 0.33 |
 
 
-![历史 base-model(Qwen3-1.7B) 模型四个测试集得分](../artifacts/figures/base_model_scores.png)
+![历史 base-model(Qwen3-1.7B) 模型四个测试集得分](figures/base_model_scores.png)
 
 
 #### 结果汇总：
