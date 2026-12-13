@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="496" viewBox="0 0 1160 496" role="img" aria-labelledby="title desc">
+<title id="title">部分投影 · 用教师能力决定修正幅度</title>
+<desc id="desc">原始聚合梯度为负一、一。沿 g₁ 方向消除百分之四十的冲突分量，得到负零点六、一。右图表示单次投影后剩余冲突比例等于一减去投影强度。</desc>
+<rect width="1160" height="496" rx="14" fill="#FFFFFF"/>
+<g font-family="Arial, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" stroke-linejoin="round">
+<rect x="1" y="1" width="1158" height="494" rx="14" stroke="#D7E1ED" stroke-width="2" fill="none"/>
+<rect x="33" y="23" width="6" height="27" rx="3" fill="#7742B5"/>
+<text x="54" y="46" text-anchor="start" font-size="27" font-weight="600" fill="#162D46">部分投影 · 用教师能力决定修正幅度</text>
+<text x="1126" y="45" text-anchor="end" font-size="19" font-weight="400" fill="#4C647C">示例中，教师 1 的校准集准确率为 40%</text>
+<path d="M32 67 L1128 67" stroke="#DDE6EF" stroke-width="1.5" fill="none"/>
+<path d="M580 87 L580 417" stroke="#DDE6EF" stroke-width="1.5" fill="none"/>
+<text x="36" y="101" text-anchor="start" font-size="23" font-weight="600" fill="#162D46">①  从聚合梯度向完全投影点移动 40%</text>
+<text x="610" y="101" text-anchor="start" font-size="23" font-weight="600" fill="#162D46">②  教师能力与本次剩余冲突的关系</text>
+<path d="M337 131 L337 412" stroke="#8296AC" stroke-width="2" stroke-dasharray="7 6" fill="none"/>
+<path d="M122 166 L208 166" stroke="#7742B5" stroke-width="3.5" fill="none"/>
+<path d="M208 166 L337 166" stroke="#8296AC" stroke-width="2.5" stroke-dasharray="6 4" fill="none"/>
+<path d="M122 159 L122 173" stroke="#4C647C" stroke-width="1.5" fill="none"/>
+<path d="M208 159 L208 173" stroke="#4C647C" stroke-width="1.5" fill="none"/>
+<path d="M337 159 L337 173" stroke="#4C647C" stroke-width="1.5" fill="none"/>
+<text x="165" y="152" text-anchor="middle" font-size="18" font-weight="600" fill="#7742B5">消除 40%</text>
+<text x="272" y="152" text-anchor="middle" font-size="18" font-weight="600" fill="#4C647C">保留 60%</text>
+<path d="M122 175 L122 187" stroke="#8296AC" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+<path d="M208 175 L208 187" stroke="#8296AC" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+<path d="M 337 390 h 15 v 15" stroke="#8296AC" stroke-width="2" fill="none"/>
+<path d="M337 405 L133.67 201.67" stroke="#C63D38" stroke-width="5" fill="none"/><polygon fill="#C63D38" points="122 190 139.5 197.25 129.25 207.5"/>
+<path d="M337 405 L337 203" stroke="#007869" stroke-width="4" stroke-dasharray="8 6" fill="none"/><polygon fill="#007869" points="337 190 342.8 204 331.2 204"/>
+<path d="M337 405 L217.39 205.65" stroke="#7742B5" stroke-width="5.5" fill="none"/><polygon fill="#7742B5" points="208 190 224.74 202.4 211.07 210.61"/>
+<path d="M337 405 L535.5 405" stroke="#245FC6" stroke-width="5" fill="none"/><polygon fill="#245FC6" points="552 405 534.5 412.25 534.5 397.75"/>
+<circle cx="337" cy="405" r="5" fill="#162D46" stroke="white" stroke-width="1.5"/>
+<text x="110" y="197" text-anchor="end" font-size="20" font-weight="600" fill="#C63D38">(−1, 1)</text>
+<text x="351" y="198" text-anchor="start" font-size="20" font-weight="600" fill="#007869">(0, 1)</text>
+<text x="351" y="223" text-anchor="start" font-size="19" font-weight="400" fill="#007869">完全投影</text>
+<path d="M227 221 L261 221" stroke="#7742B5" stroke-width="2" fill="none"/>
+<text x="283" y="244" text-anchor="middle" font-size="21" font-weight="600" fill="#7742B5">(−0.6, 1)</text>
+<text x="154" y="309" text-anchor="end" font-size="19" font-weight="500" fill="#C63D38">原始聚合梯度</text>
+<path d="M161 302 L231 302" stroke="#C63D38" stroke-width="1.7" fill="none"/>
+<text x="517" y="389" text-anchor="start" font-size="24" font-weight="600" fill="#245FC6">g₁</text>
+<text x="705" y="146" text-anchor="start" font-size="19" font-weight="400" fill="#4C647C">剩余冲突比例</text>
+<path d="M704 163 L704 355" stroke="#8296AC" stroke-width="2" fill="none"/>
+<path d="M704 355 L1070 355" stroke="#8296AC" stroke-width="2" fill="none"/>
+<path d="M704 239.8 L850.4 239.8" stroke="#7742B5" stroke-width="1.8" stroke-dasharray="5 5" fill="none"/>
+<path d="M850.4 239.8 L850.4 355" stroke="#7742B5" stroke-width="1.8" stroke-dasharray="5 5" fill="none"/>
+<path d="M704 163 L1070 355" stroke="#7742B5" stroke-width="4" fill="none"/>
+<circle cx="704" cy="163" r="5" fill="#C63D38" stroke="none" stroke-width="0"/>
+<circle cx="1070" cy="355" r="5" fill="#007869" stroke="none" stroke-width="0"/>
+<circle cx="850.4" cy="239.8" r="8" fill="#7742B5" stroke="white" stroke-width="2"/>
+<text x="688" y="170" text-anchor="end" font-size="19" font-weight="400" fill="#4C647C">100%</text>
+<text x="688" y="246" text-anchor="end" font-size="20" font-weight="600" fill="#7742B5">60%</text>
+<text x="688" y="361" text-anchor="end" font-size="19" font-weight="400" fill="#4C647C">0%</text>
+<text x="704" y="382" text-anchor="middle" font-size="19" font-weight="400" fill="#4C647C">0%</text>
+<text x="850.4" y="382" text-anchor="middle" font-size="20" font-weight="600" fill="#7742B5">40%</text>
+<text x="1070" y="382" text-anchor="middle" font-size="19" font-weight="400" fill="#4C647C">100%</text>
+<text x="876" y="219" text-anchor="start" font-size="21" font-weight="600" fill="#7742B5">(40%, 60%)</text>
+<text x="761" y="175" text-anchor="start" font-size="18" font-weight="400" fill="#C63D38">不修正</text>
+<text x="1015" y="310" text-anchor="start" font-size="18" font-weight="400" fill="#007869">完全投影</text>
+<text x="887" y="416" text-anchor="middle" font-size="19" font-weight="500" fill="#4C647C">教师能力（校准集准确率）</text>
+<rect x="20" y="437" width="1120" height="44" rx="7" fill="#F0F5FA"/>
+<text x="580" y="466" text-anchor="middle" font-size="21" font-weight="600" fill="#162D46">本次修正后，与 g₁ 的内积从 −1 变为 −0.6，仍保留 60% 的冲突分量。</text>
+</g>
+</svg>

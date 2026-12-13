@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="496" viewBox="0 0 1160 496" role="img" aria-labelledby="title desc">
+<title id="title">PCGrad · 先逐个修正梯度，再求和</title>
+<desc id="desc">左图中 g₁ 与原始 g₂ 冲突，投影后竖直向上。右图中第一次修正后的梯度仍与原始 g₃ 冲突，第二次投影后指向右上方。三个教师梯度各自修正后求和。</desc>
+<rect width="1160" height="496" rx="14" fill="#FFFFFF"/>
+<g font-family="Arial, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" stroke-linejoin="round">
+<rect x="1" y="1" width="1158" height="494" rx="14" stroke="#D7E1ED" stroke-width="2" fill="none"/>
+<rect x="33" y="23" width="6" height="27" rx="3" fill="#245FC6"/>
+<text x="54" y="46" text-anchor="start" font-size="27" font-weight="600" fill="#162D46">PCGrad · 先逐个修正梯度，再求和</text>
+<text x="1126" y="45" text-anchor="end" font-size="19" font-weight="400" fill="#4C647C">以 g₁ 为例，随机参考顺序为 g₂ → g₃</text>
+<path d="M32 67 L1128 67" stroke="#DDE6EF" stroke-width="1.5" fill="none"/>
+<path d="M580 87 L580 417" stroke="#DDE6EF" stroke-width="1.5" fill="none"/>
+<text x="36" y="101" text-anchor="start" font-size="23" font-weight="600" fill="#162D46">①  用原始 g₂ 检查 g₁</text>
+<text x="610" y="101" text-anchor="start" font-size="23" font-weight="600" fill="#162D46">②  用原始 g₃ 检查第一次修正的结果</text>
+<path d="M 247.11 283.11 A 55 55 0 0 1 341 322 L 286 322 Z" stroke="none" stroke-width="0" fill="#FFF0ED"/>
+<path d="M 247.11 283.11 A 55 55 0 0 1 341 322" stroke="#C63D38" stroke-width="1.7" fill="none"/>
+<path d="M286 133 L286 400" stroke="#8296AC" stroke-width="2" stroke-dasharray="7 6" fill="none"/>
+<path d="M 286 307 h 15 v 15" stroke="#8296AC" stroke-width="2" fill="none"/>
+<path d="M286 322 L160.67 196.67" stroke="#C63D38" stroke-width="5" fill="none"/><polygon fill="#C63D38" points="149 185 166.5 192.25 156.25 202.5"/>
+<path d="M286 322 L429.5 322" stroke="#245FC6" stroke-width="5" fill="none"/><polygon fill="#245FC6" points="446 322 428.5 329.25 428.5 314.75"/>
+<path d="M286 322 L286 201.5" stroke="#007869" stroke-width="5" fill="none"/><polygon fill="#007869" points="286 185 293.25 202.5 278.75 202.5"/>
+<path d="M152 185 L269.5 185" stroke="#C63D38" stroke-width="3" stroke-dasharray="7 5" fill="none"/><polygon fill="#C63D38" points="279 185 268.5 189.35 268.5 180.65"/>
+<circle cx="286" cy="322" r="5" fill="#162D46" stroke="white" stroke-width="1.5"/>
+<text x="133" y="175" text-anchor="middle" font-size="24" font-weight="600" fill="#C63D38">g₁</text>
+<text x="458" y="329" text-anchor="start" font-size="24" font-weight="600" fill="#245FC6">g₂</text>
+<text x="305" y="185" text-anchor="start" font-size="21" font-weight="600" fill="#007869">第一次修正</text>
+<text x="205" y="170" text-anchor="middle" font-size="19" font-weight="500" fill="#C63D38">投影</text>
+<text x="306" y="396" text-anchor="start" font-size="19" font-weight="400" fill="#4C647C">g₂ 的法平面</text>
+<text x="354" y="280" text-anchor="start" font-size="21" font-weight="500" fill="#C63D38">内积 &lt; 0</text>
+<path d="M 850 233 A 52 52 0 0 1 886.77 321.77 L 850 285 Z" stroke="none" stroke-width="0" fill="#FFF0ED"/>
+<path d="M 850 233 A 52 52 0 0 1 886.77 321.77" stroke="#C63D38" stroke-width="1.7" fill="none"/>
+<path d="M750 385 L989 146" stroke="#8296AC" stroke-width="2" stroke-dasharray="7 6" fill="none"/>
+<path d="M 861 274 L 872 285 L 861 296" stroke="#8296AC" stroke-width="2" fill="none"/>
+<path d="M850 285 L850 164.5" stroke="#007869" stroke-width="5" fill="none"/><polygon fill="#007869" points="850 148 857.25 165.5 842.75 165.5"/>
+<path d="M850 285 L975.33 410.33" stroke="#245FC6" stroke-width="5" fill="none"/><polygon fill="#245FC6" points="987 422 969.5 414.75 979.75 404.5"/>
+<path d="M850 285 L906.83 228.17" stroke="#7742B5" stroke-width="5" fill="none"/><polygon fill="#7742B5" points="918.5 216.5 911.25 234 901 223.75"/>
+<path d="M853 151 L907.28 205.28" stroke="#C63D38" stroke-width="3" stroke-dasharray="7 5" fill="none"/><polygon fill="#C63D38" points="914 212 903.5 207.65 909.65 201.5"/>
+<circle cx="850" cy="285" r="5" fill="#162D46" stroke="white" stroke-width="1.5"/>
+<text x="833" y="156" text-anchor="end" font-size="21" font-weight="600" fill="#007869">第一次修正</text>
+<text x="1000" y="420" text-anchor="start" font-size="24" font-weight="600" fill="#245FC6">g₃</text>
+<text x="932" y="229" text-anchor="start" font-size="21" font-weight="600" fill="#7742B5">第二次修正</text>
+<text x="903" y="172" text-anchor="start" font-size="19" font-weight="500" fill="#C63D38">投影</text>
+<text x="654" y="402" text-anchor="start" font-size="19" font-weight="400" fill="#4C647C">g₃ 的法平面</text>
+<text x="928" y="297" text-anchor="start" font-size="21" font-weight="500" fill="#C63D38">内积 &lt; 0</text>
+<rect x="20" y="437" width="1120" height="44" rx="7" fill="#F0F5FA"/>
+<text x="580" y="466" text-anchor="middle" font-size="21" font-weight="600" fill="#162D46">每个梯度都依次检查另外两个原始梯度。共检查 6 次，最后将三个修正梯度求和。</text>
+</g>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="496" viewBox="0 0 1160 496" role="img" aria-labelledby="title desc">
+<title id="title">先聚合再投影 · 检查聚合梯度</title>
+<desc id="desc">左侧 g₁ 与 g₂ 冲突，但均值与三个梯度的内积均为正，因此保留均值。右侧换用方案三的梯度，均值为负一、一，与 g₁ 冲突，将它完全投影到 g₁ 的法平面上得到零、一。</desc>
+<rect width="1160" height="496" rx="14" fill="#FFFFFF"/>
+<g font-family="Arial, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" stroke-linejoin="round">
+<rect x="1" y="1" width="1158" height="494" rx="14" stroke="#D7E1ED" stroke-width="2" fill="none"/>
+<rect x="33" y="23" width="6" height="27" rx="3" fill="#007869"/>
+<text x="54" y="46" text-anchor="start" font-size="27" font-weight="600" fill="#162D46">先聚合再投影 · 检查聚合梯度</text>
+<text x="1126" y="45" text-anchor="end" font-size="19" font-weight="400" fill="#4C647C">两组示例均采用等权平均</text>
+<path d="M32 67 L1128 67" stroke="#DDE6EF" stroke-width="1.5" fill="none"/>
+<path d="M580 87 L580 417" stroke="#DDE6EF" stroke-width="1.5" fill="none"/>
+<text x="36" y="101" text-anchor="start" font-size="23" font-weight="600" fill="#162D46">①  两个教师有冲突，聚合后无需修正</text>
+<text x="610" y="101" text-anchor="start" font-size="23" font-weight="600" fill="#162D46">②  聚合后仍有冲突，完全投影</text>
+<path d="M 132 164 L 405 164 L 405 346 Z" stroke="#D5DFED" stroke-width="1.5" fill="#F3F7FC"/>
+<path d="M223 346 L390.25 346" stroke="#245FC6" stroke-width="4.5" fill="none"/><polygon fill="#245FC6" points="405 346 389.25 352.52 389.25 339.48"/>
+<path d="M223 346 L138.6 177.19" stroke="#245FC6" stroke-width="4.5" fill="none"/><polygon fill="#245FC6" points="132 164 144.88 175.17 133.21 181.01"/>
+<path d="M223 346 L394.57 174.43" stroke="#245FC6" stroke-width="4.5" fill="none"/><polygon fill="#245FC6" points="405 164 398.48 179.75 389.25 170.52"/>
+<path d="M223 346 L303.05 239.27" stroke="#007869" stroke-width="5.5" fill="none"/><polygon fill="#007869" points="314 224.67 308.83 244.85 296.07 235.28"/>
+<circle cx="223" cy="346" r="5" fill="#162D46" stroke="white" stroke-width="1.5"/>
+<text x="129" y="149" text-anchor="middle" font-size="20" font-weight="600" fill="#245FC6">g₂ = (−0.5, 1)</text>
+<text x="408" y="149" text-anchor="middle" font-size="20" font-weight="600" fill="#245FC6">g₃ = (1, 1)</text>
+<text x="414" y="353" text-anchor="start" font-size="20" font-weight="600" fill="#245FC6">g₁ = (1, 0)</text>
+<path d="M303 229 L259 213" stroke="#007869" stroke-width="1.8" fill="none"/>
+<text x="252" y="210" text-anchor="end" font-size="23" font-weight="600" fill="#007869">g<tspan dy="5" font-size="16">avg</tspan><tspan dy="-5">&#8202;</tspan></text>
+<text x="293" y="404" text-anchor="middle" font-size="21" font-weight="600" fill="#007869">三个内积均为正，保留原聚合梯度</text>
+<path d="M872 131 L872 366" stroke="#8296AC" stroke-width="2" stroke-dasharray="7 6" fill="none"/>
+<path d="M 872 331 h 15 v 15" stroke="#8296AC" stroke-width="2" fill="none"/>
+<path d="M872 346 L705.67 179.67" stroke="#C63D38" stroke-width="5" fill="none"/><polygon fill="#C63D38" points="694 168 711.5 175.25 701.25 185.5"/>
+<path d="M872 346 L1033.5 346" stroke="#245FC6" stroke-width="5" fill="none"/><polygon fill="#245FC6" points="1050 346 1032.5 353.25 1032.5 338.75"/>
+<path d="M872 346 L872 184.5" stroke="#007869" stroke-width="5" fill="none"/><polygon fill="#007869" points="872 168 879.25 185.5 864.75 185.5"/>
+<path d="M697 168 L855.5 168" stroke="#C63D38" stroke-width="3" stroke-dasharray="7 5" fill="none"/><polygon fill="#C63D38" points="865 168 854.5 172.35 854.5 163.65"/>
+<circle cx="872" cy="346" r="5" fill="#162D46" stroke="white" stroke-width="1.5"/>
+<text x="694" y="149" text-anchor="middle" font-size="22" font-weight="600" fill="#C63D38">(−1, 1)</text>
+<text x="890" y="168" text-anchor="start" font-size="22" font-weight="600" fill="#007869">(0, 1)</text>
+<text x="1062" y="352" text-anchor="start" font-size="24" font-weight="600" fill="#245FC6">g₁</text>
+<text x="782" y="154" text-anchor="middle" font-size="19" font-weight="500" fill="#C63D38">投影</text>
+<text x="747" y="270" text-anchor="middle" font-size="23" font-weight="600" fill="#C63D38">g<tspan dy="5" font-size="16">avg</tspan><tspan dy="-5">&#8202;</tspan></text>
+<text x="891" y="254" text-anchor="start" font-size="19" font-weight="400" fill="#4C647C">g₁ 的法平面</text>
+<text x="860" y="404" text-anchor="middle" font-size="21" font-weight="600" fill="#007869">与 g₁ 的内积从 −1 变为 0</text>
+<rect x="20" y="437" width="1120" height="44" rx="7" fill="#F0F5FA"/>
+<text x="580" y="466" text-anchor="middle" font-size="21" font-weight="600" fill="#162D46">随机遍历三个原始梯度。每次检查当前聚合梯度，只有内积为负时才做正交投影。</text>
+</g>
+</svg>
