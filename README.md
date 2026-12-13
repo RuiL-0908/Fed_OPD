@@ -311,7 +311,21 @@ g_{\mathrm{update}}=\widetilde g_{\mathrm{avg}}
 
 ## 已有结果
 
-base-model(Qwen3-1.7B) 在4个测试集上的得分：
+### 实验进度
+
+| Notebook | 实验内容 | 进度 |
+|---|---|---|
+| `1.pre_data.ipynb` | 数据预处理与 IID 划分 | 已完成 |
+| `2.eval_base_model.ipynb` | 评测基础模型 Qwen3-1.7B | 已完成 |
+| `3.client_sft.ipynb` | 三个 client 分别进行 LoRA SFT，按本地验证集准确率选择最佳教师 | SFT 已完成，四个测试集待评测 |
+| `4.server_opd_rKL_avg.ipynb` | server 对三个教师的逆 KL 损失取等权平均，更新 student | 进行中 |
+| `6.fed_opd_PCGrad.ipynb` | 对三个教师对应的梯度进行 PCGrad 修正，求和后更新 student | 待完成 |
+
+三个 client 均已完成 2 个 epoch 的 SFT。每个 epoch 结束后，分别在各自的 100 道本地验证题上评测，每题生成 1 次回答，保留准确率最高的一轮作为该 client 的教师。
+
+**三个教师在 AIME24、AIME25、AIME26 和 MATH500 上的评测暂缓。** 四个测试集共 590 道题，按 Avg@8 评测，每个教师需要生成 4,720 条回答，三个教师共需生成 14,160 条。由于评测耗时较长，且蒸馏只需加载三个已保存的最佳教师，当前先运行 `4.server_opd_rKL_avg.ipynb`。后续将单独运行 `3.client_sft.ipynb` 的最后一个评测单元，补充三个教师的测试结果。
+
+### Qwen3-1.7B 在四个测试集上的历史得分
 
 | 测试集 | 题数 | 回答数 | 正确回答数 | Avg@8 (%) | Pass@8 (%) | 截断率 (%) | 解析失败率 (%) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -324,16 +338,17 @@ base-model(Qwen3-1.7B) 在4个测试集上的得分：
 ![历史 base-model(Qwen3-1.7B) 模型四个测试集得分](figures/base_model_scores.png)
 
 
-#### 结果汇总：
+### 结果汇总
 
 | 模型 / 方法 | AIME24 | AIME25 | AIME26 | MATH500 | 状态 |
 |---|---:|---:|---:|---:|---|
 | base，历史 | 13.33 | 10.00 | 10.42 | 73.03 | 已有结果 |
-| base，vLLM | — | — | — | — | 实验中 |
-| teacher 1，vLLM | — | — | — | — | 实验中 |
-| teacher 2，vLLM | — | — | — | — | 实验中 |
-| teacher 3，vLLM | — | — | — | — | 实验中 |
-| student，等权逆 KL，vLLM | — | — | — | — | 实验中|
+| base，vLLM | — | — | — | — | 得分待补充 |
+| teacher 1，vLLM | — | — | — | — | SFT 已完成，待评测 |
+| teacher 2，vLLM | — | — | — | — | SFT 已完成，待评测 |
+| teacher 3，vLLM | — | — | — | — | SFT 已完成，待评测 |
+| student，等权逆 KL，vLLM | — | — | — | — | 蒸馏进行中 |
+| student，PCGrad，vLLM | — | — | — | — | 待完成 |
 
 
 ---------------------------------------------------------------
